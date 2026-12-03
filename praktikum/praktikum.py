@@ -21,7 +21,6 @@ def main():
 
     # Соберём бургер
     burger.set_buns(buns[0])
-
     burger.add_ingredient(ingredients[1])
     burger.add_ingredient(ingredients[4])
     burger.add_ingredient(ingredients[3])
