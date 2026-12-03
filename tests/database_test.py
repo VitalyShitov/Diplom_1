@@ -23,48 +23,68 @@ INGREDIENTS_DATA = [
 
 class TestDatabase:
 
-
     def test_available_buns_returns_list(self):
         database = Database()
         assert isinstance(database.available_buns(), list)
 
-    def test_available_buns_contains_only_buns(self):
+    def test_available_buns_count(self):
         database = Database()
-        buns = database.available_buns()
-        assert len(buns) == 3
-        for bun in buns:
-            assert isinstance(bun, Bun)
+        assert len(database.available_buns()) == 3
+
+    def test_available_buns_all_are_buns(self):
+        database = Database()
+        assert all(isinstance(bun, Bun) for bun in database.available_buns())
 
     @pytest.mark.parametrize("index, name, price", BUNS_DATA,
                              ids=["black_bun", "white_bun", "red_bun"])
-    def test_available_buns_data(self, index, name, price):
+    def test_available_bun_name(self, index, name, price):
         database = Database()
         bun = database.available_buns()[index]
         assert bun.get_name() == name
-        assert bun.get_price() == price
 
+    @pytest.mark.parametrize("index, name, price", BUNS_DATA,
+                             ids=["black_bun", "white_bun", "red_bun"])
+    def test_available_bun_price(self, index, name, price):
+        database = Database()
+        bun = database.available_buns()[index]
+        assert bun.get_price() == price
 
     def test_available_ingredients_returns_list(self):
         database = Database()
         assert isinstance(database.available_ingredients(), list)
 
-    def test_available_ingredients_contains_only_ingredients(self):
+    def test_available_ingredients_count(self):
         database = Database()
-        ingredients = database.available_ingredients()
-        assert len(ingredients) == 6
-        for ingredient in ingredients:
-            assert isinstance(ingredient, Ingredient)
+        assert len(database.available_ingredients()) == 6
+
+    def test_available_ingredients_all_are_ingredients(self):
+        database = Database()
+        assert all(isinstance(ingredient, Ingredient)
+                   for ingredient in database.available_ingredients())
 
     @pytest.mark.parametrize("index, ingredient_type, name, price", INGREDIENTS_DATA,
                              ids=["hot_sauce", "sour_cream", "chili_sauce",
                                   "cutlet", "dinosaur", "sausage"])
-    def test_available_ingredients_data(self, index, ingredient_type, name, price):
+    def test_available_ingredient_type(self, index, ingredient_type, name, price):
         database = Database()
         ingredient = database.available_ingredients()[index]
         assert ingredient.get_type() == ingredient_type
-        assert ingredient.get_name() == name
-        assert ingredient.get_price() == price
 
+    @pytest.mark.parametrize("index, ingredient_type, name, price", INGREDIENTS_DATA,
+                             ids=["hot_sauce", "sour_cream", "chili_sauce",
+                                  "cutlet", "dinosaur", "sausage"])
+    def test_available_ingredient_name(self, index, ingredient_type, name, price):
+        database = Database()
+        ingredient = database.available_ingredients()[index]
+        assert ingredient.get_name() == name
+
+    @pytest.mark.parametrize("index, ingredient_type, name, price", INGREDIENTS_DATA,
+                             ids=["hot_sauce", "sour_cream", "chili_sauce",
+                                  "cutlet", "dinosaur", "sausage"])
+    def test_available_ingredient_price(self, index, ingredient_type, name, price):
+        database = Database()
+        ingredient = database.available_ingredients()[index]
+        assert ingredient.get_price() == price
 
     def test_each_database_instance_has_own_data(self):
         first = Database()

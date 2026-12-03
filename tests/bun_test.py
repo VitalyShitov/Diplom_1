@@ -23,8 +23,10 @@ class TestBun:
         bun = Bun(name, price)
         assert bun.get_price() == price
 
-    def test_getters_do_not_change_state(self, bun):
+    def test_get_name_does_not_change_state(self, bun):
         bun.get_name()
-        bun.get_price()
         assert bun.get_name() == "black bun"
+
+    def test_get_price_does_not_change_state(self, bun):
+        bun.get_price()
         assert bun.get_price() == 100

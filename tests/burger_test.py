@@ -1,5 +1,7 @@
 import pytest
+
 from unittest.mock import Mock
+
 from praktikum.burger import Burger
 
 
@@ -35,6 +37,25 @@ class TestBurgerGetPrice:
             burger.get_price()
 
 
+class TestBurgerBunAndIngredients:
+
+    def test_set_buns_assigns_bun(self):
+        burger = Burger()
+        bun = Mock()
+
+        burger.set_buns(bun)
+
+        assert burger.bun is bun
+
+    def test_add_ingredient_appends_to_list(self):
+        burger = Burger()
+        ingredient = Mock()
+
+        burger.add_ingredient(ingredient)
+
+        assert burger.ingredients == [ingredient]
+
+
 class TestBurgerIngredientsManagement:
 
     def test_remove_ingredient(self):
@@ -55,14 +76,24 @@ class TestBurgerIngredientsManagement:
         burger.add_ingredient(sauce)
         burger.add_ingredient(filling)
 
-        burger.move_ingredient(1, 0)  # заполняющий слой уходит наверх
+        burger.move_ingredient(1, 0)
 
         assert burger.ingredients == [filling, sauce]
 
 
 class TestBurgerGetReceipt:
 
-    def test_receipt_structure(self):
+    def test_receipt_first_line_is_bun(self):
+        burger = Burger()
+        bun = Mock()
+        bun.get_name.return_value = 'Краторная булка'
+        bun.get_price.return_value = 100
+        burger.set_buns(bun)
+
+        assert burger.get_receipt().split('\n')[0] == '(==== Краторная булка ====)'
+
+    def test_receipt_ingredient_line_format(self):
+        burger = Burger()
         bun = Mock()
         bun.get_name.return_value = 'Краторная булка'
         bun.get_price.return_value = 100
@@ -70,20 +101,34 @@ class TestBurgerGetReceipt:
         sauce.get_type.return_value = 'SAUCE'
         sauce.get_name.return_value = 'Соус традиционный'
         sauce.get_price.return_value = 50
-
-        burger = Burger()
         burger.set_buns(bun)
         burger.add_ingredient(sauce)
 
-        receipt = burger.get_receipt()
-        lines = receipt.split('\n')
+        assert burger.get_receipt().split('\n')[1] == '= sauce Соус традиционный ='
 
-        assert lines[0] == '(==== Краторная булка ====)'
-        assert lines[1] == '= sauce Соус традиционный ='
-        assert lines[2] == '(==== Краторная булка ====)'
-        assert lines[-1] == 'Price: 250'  # 100*2 + 50
+    def test_receipt_closes_with_bun_line(self):
+        burger = Burger()
+        bun = Mock()
+        bun.get_name.return_value = 'Краторная булка'
+        bun.get_price.return_value = 100
+        burger.set_buns(bun)
+
+        assert burger.get_receipt().split('\n')[1] == '(==== Краторная булка ====)'
+
+    def test_receipt_last_line_is_price(self):
+        burger = Burger()
+        bun = Mock()
+        bun.get_name.return_value = 'Краторная булка'
+        bun.get_price.return_value = 100
+        sauce = Mock()
+        sauce.get_price.return_value = 50
+        burger.set_buns(bun)
+        burger.add_ingredient(sauce)
+
+        assert burger.get_receipt().split('\n')[-1] == 'Price: 250'
 
     def test_receipt_multiple_ingredients_order(self):
+        burger = Burger()
         bun = Mock()
         bun.get_name.return_value = 'Булка'
         bun.get_price.return_value = 200
@@ -95,18 +140,15 @@ class TestBurgerGetReceipt:
         sauce.get_type.return_value = 'SAUCE'
         sauce.get_name.return_value = 'Соус'
         sauce.get_price.return_value = 100
-
-        burger = Burger()
         burger.set_buns(bun)
         burger.add_ingredient(filling)
         burger.add_ingredient(sauce)
 
-        lines = burger.get_receipt().split('\n')
-        assert lines == [
+        assert burger.get_receipt().split('\n') == [
             '(==== Булка ====)',
             '= filling Котлета =',
             '= sauce Соус =',
             '(==== Булка ====)',
             '',
-            'Price: 800',  # 200*2 + 300 + 100
+            'Price: 800',
         ]
